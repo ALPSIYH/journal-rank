@@ -1,0 +1,27 @@
+{
+  "format": "si-journal-rank",
+  "schemaVersion": 1,
+  "dataVersion": "demo",
+  "generatedAt": "2026-12-18T00:00:00Z",
+  "recordCount": 2,
+  "records": {
+    "JOURNAL OF CERULEAN MAPS": {
+      "sci": "Q2",
+      "sciCats": [
+        {
+          "category": "FICTIONAL CARTOGRAPHY",
+          "quartile": "Q2"
+        }
+      ]
+    },
+    "J CERUL MAPS": {
+      "sci": "Q2",
+      "sciCats": [
+        {
+          "category": "FICTIONAL CARTOGRAPHY",
+          "quartile": "Q2"
+        }
+      ]
+    }
+  }
+}

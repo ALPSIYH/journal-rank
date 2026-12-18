@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="popup.css">
+  <title>SI Journal Rank</title>
+</head>
+<body>
+  <header class="head">
+    <div class="brand">
+      <img class="brand-mark" src="../icons/icon128.png" alt="" aria-hidden="true">
+      <div class="brand-copy">
+        <h1>SI Journal Rank</h1>
+        <p>期刊分區 · 本機資料</p>
+      </div>
+    </div>
+    <span class="status" id="load-status" data-state="loading" role="status">
+      <span class="status-dot" aria-hidden="true"></span>
+      <span id="load-status-text">載入中</span>
+    </span>
+  </header>
+
+  <main>
+    <section class="data-card" aria-live="polite">
+      <div class="data-meta">
+        <span>本機資料包</span>
+        <span class="version" id="data-version" hidden></span>
+      </div>
+      <p class="data-count">
+        <span id="count">…</span><span class="unit">筆期刊 / 別名</span>
+      </p>
+      <p class="data-note" id="data-note">正在讀取本機資料…</p>
+    </section>
+
+    <section class="support">
+      <p class="section-label">支援的評價體系</p>
+      <div class="chips" aria-label="支援的評價體系">
+        <span>CSSCI</span>
+        <span>北大核心</span>
+        <span>CSCD</span>
+        <span>科技核心</span>
+        <span>新銳分區</span>
+        <span>JCR</span>
+      </div>
+      <p class="sites">顯示於 <strong>PubMed</strong>、<strong>Google Scholar</strong> 與主要出版社文章頁。</p>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>不登入 · 不上傳瀏覽紀錄</span>
+    <span id="app-version">v1.2.0</span>
+  </footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>

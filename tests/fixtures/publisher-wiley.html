@@ -1,0 +1,17 @@
+<header class="journal-banner">
+  <!-- Wiley DOI page (10.0000/example-001) modeled from live markup research:
+       logo anchor FIRST (a.citation--logo > img#journal-banner-image, empty text),
+       then the journal banner text link (#journal-banner-text a, href=/journal/00000000),
+       then the article title (h1.citation__title, the only h1). The generic
+       a[href*='/journal/'] selector matches the EMPTY logo anchor, so the exact
+       #journal-banner-text a selector is required for the journal name. -->
+  <a class="citation--logo" href="/journal/00000000"><img id="journal-banner-image" src="logo.png" alt="Fictional Cartography Annual logo"></a>
+  <div class="journal-banner-text" id="journal-banner-text">
+    <a href="/journal/00000000">Fictional Cartography Annual</a>
+  </div>
+</header>
+<main class="article">
+  <h1 class="citation__title">An Index of Fictional Maps</h1>
+  <div class="authors">Author A, Author B</div>
+  <section class="article-section__abstract">Abstract text about nations and nationalism.</section>
+</main>
