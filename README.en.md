@@ -1,19 +1,25 @@
-# SI Journal Rank
+<p align="center"><img src="icons/icon128.png" width="82" alt=""></p>
+<h1 align="center">SI Journal Rank</h1>
+<p align="center"><strong>Q1 in which field?</strong></p>
+<p align="center"><a href="https://github.com/ALPSIYH/journal-rank/releases/download/v1.2.0/journal-rank-1.2.0-chrome.zip">Chrome ZIP</a>　·　<a href="https://github.com/ALPSIYH/journal-rank/releases/download/v1.2.0/journal-rank-1.2.0-safari.zip">Safari trial ZIP</a>　·　<a href="data/README.md">Data format</a>　·　<a href="README.md">繁體中文</a></p>
 
-English · [繁體中文](README.md)
+See journal rankings next to the papers you find on PubMed, Google Scholar and publisher websites. A journal can be Q1 in Geography and Q2 in Urban Studies. Expand the badge to see both.
 
-See journal rankings alongside PubMed and Google Scholar results and on publisher article pages. Expand a badge to inspect per-category quartiles. Chrome and Safari for macOS share the same lookup and display code.
+![An expanded journal badge with different quartiles by category](docs/categories.png)
 
-**Personal research tool, version 1.2.0.** This [MIT-licensed](LICENSE) snapshot has no maintenance schedule. It ships with one fictional journal and its abbreviation for testing. Supply your own authorized data for real lookups. No ranking database or update service is included.
+<sub>Actual Chrome extension on a simulated article page with fictional data prepared for this screenshot.</sub>
 
-## Chrome
+**Bring your own ranking data.** The packages include a fictional journal and its abbreviation so you can test the extension without a real dataset. The extension reads your local file. It does not include a subscription to a ranking service.
 
-1. Clone or download and extract the source.
-2. Open `chrome://extensions`, enable developer mode, select **Load unpacked** and choose the root folder containing `manifest.json`.
-3. Open the toolbar popup. It should show `示例模式` (demo) and two entries from [the demo pack](data/demo.json).
-4. Put your own pack at `data/rank-data.json`, reload the extension and refresh your search page. The popup shows the version and number of entries.
+## Install and check
 
-## Safari for macOS
+**Chrome**　Extract the [Chrome ZIP](https://github.com/ALPSIYH/journal-rank/releases/download/v1.2.0/journal-rank-1.2.0-chrome.zip). Open `chrome://extensions`, turn on developer mode, select **Load unpacked** and choose the folder containing `manifest.json`.
+
+**Safari on macOS**　Download the [Safari ZIP](https://github.com/ALPSIYH/journal-rank/releases/download/v1.2.0/journal-rank-1.2.0-safari.zip). Under Safari → Settings → Advanced, enable features for web developers. Under Developer, choose **Add Temporary Extension…** and select the ZIP or extracted folder. Safari removes [temporary extensions](https://developer.apple.com/documentation/safariservices/running-your-safari-web-extension) after 24 hours or when you quit, whichever happens first.
+
+Open the toolbar popup. In demo mode it shows **示例模式** with two entries for the same fictional journal. To use your own data, place your authorized pack at `data/rank-data.json` in the extracted folder, replacing the Safari sample if present. Reload the extension and refresh the page. If you loaded a ZIP directly, load the updated folder instead.
+
+## Build your own Safari app
 
 1. Open `safari/SIJournalRank/SIJournalRank.xcodeproj` in Xcode.
 2. Select your signing team and unique bundle IDs for both targets. Append `.Extension` to the app's bundle ID for the extension.
@@ -38,3 +44,9 @@ for test in tests/*.test.js; do node "$test" || exit 1; done
 ```
 
 For an optional end-to-end smoke test, install Python Playwright with Chromium and run `python3 tests/browser_smoke.py` from a clean checkout. It uses a temporary profile and a simulated PubMed page.
+
+## License
+
+Personal research tool, version 1.2.0. [MIT](LICENSE). Updates follow personal use without a fixed schedule.
+
+[Translate DS](https://github.com/ALPSIYH/translate-ds) for bilingual webpages · [Paper Reader](https://github.com/ALPSIYH/paper-reader) for academic PDFs
