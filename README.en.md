@@ -1,15 +1,21 @@
 <p align="center"><img src="icons/icon128.png" width="82" alt=""></p>
 <h1 align="center">SI Journal Rank</h1>
-<p align="center"><strong>Q1 in which field?</strong></p>
+<p align="center"><strong>A browser extension that displays journal quartiles in academic search results and on publisher websites.</strong></p>
 <p align="center"><a href="https://github.com/ALPSIYH/journal-rank/releases/download/v1.2.0/journal-rank-1.2.0-chrome.zip">Chrome ZIP</a>　·　<a href="https://github.com/ALPSIYH/journal-rank/releases/download/v1.2.0/journal-rank-1.2.0-safari.zip">Safari trial ZIP</a>　·　<a href="data/README.md">Data format</a>　·　<a href="README.md">繁體中文</a></p>
 
-See journal rankings next to the papers you find on PubMed, Google Scholar and publisher websites. A journal can be Q1 in Geography and Q2 in Urban Studies. Expand the badge to see both.
+SI Journal Rank reads journal titles on PubMed, Google Scholar and supported publisher sites. It matches the titles or abbreviations against a local file and adds a badge next to the journal name. Expand the badge to see the quartile for each subject category.
+
+**You supply the ranking data.** The download includes one fictional journal listed under its full name and abbreviation.
 
 ![An expanded journal badge with different quartiles by category](docs/categories.png)
 
 <sub>Actual Chrome extension on a simulated article page with fictional data prepared for this screenshot.</sub>
 
-**Bring your own ranking data.** The packages include a fictional journal and its abbreviation so you can test the extension without a real dataset. The extension reads your local file. It does not include a subscription to a ranking service.
+## Matching and display
+
+The extension normalizes capitalization, punctuation and spacing before looking up a name. It can also match an incomplete name when the prefix identifies a single entry.
+
+For journals with multiple categories, badges prioritize political science, international relations and public administration in that order. If none match, the badge shows the best available quartile. The toolbar shows the data version and entry count. Replace the file to update the rankings.
 
 ## Install and check
 
@@ -30,7 +36,7 @@ Open the toolbar popup. In demo mode it shows **示例模式** with two entries 
 
 Page adapters target PubMed, Google Scholar, ScienceDirect, Springer, Wiley, Taylor & Francis, SAGE, Nature, Oxford Academic, IEEE Xplore and ACM Digital Library. The [data guide](data/README.md) describes supported fields and optional build scripts. A missing badge can mean a changed page layout or missing alias. Check the original source before relying on a match.
 
-When several categories match, badges prioritize political science, international relations and public administration in that order. They otherwise show the highest available quartile. Edit `JCR_PRIORITY` and `XR_PRIORITY` in `content.js` to customize this.
+To change the category order, edit `JCR_PRIORITY` and `XR_PRIORITY` in `content.js`.
 
 The manifest loads a content script on HTTP and HTTPS pages to cover regional domains and publishers. Lookups run on supported pages using a local index. A truncated, unmatched venue may trigger a citation request to the same Scholar domain. The project runs no server and does not upload browsing history. Sites can see the inserted badges. The data file is not a web-accessible resource, but local builds include your pack. Never distribute a build containing private data.
 
@@ -49,4 +55,4 @@ For an optional end-to-end smoke test, install Python Playwright with Chromium a
 
 Personal research tool, version 1.2.0. [MIT](LICENSE). Updates follow personal use without a fixed schedule.
 
-[Translate DS](https://github.com/ALPSIYH/translate-ds) for bilingual webpages · [Paper Reader](https://github.com/ALPSIYH/paper-reader) for academic PDFs
+[Translate DS](https://github.com/ALPSIYH/translate-ds) for bilingual webpages · [Paper Reader](https://github.com/ALPSIYH/paper-reader) for research projects, literature reviews and bilingual reading

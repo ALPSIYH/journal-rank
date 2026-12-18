@@ -1,21 +1,21 @@
 <p align="center"><img src="icons/icon128.png" width="82" alt=""></p>
 <h1 align="center">SI Journal Rank</h1>
-<p align="center"><strong>這本期刊是 Q1。在哪個學科？</strong></p>
+<p align="center"><strong>在學術搜尋結果和出版社網頁上標示期刊分區的瀏覽器擴充功能。</strong></p>
 <p align="center"><a href="https://github.com/ALPSIYH/journal-rank/releases/download/v1.2.0/journal-rank-1.2.0-chrome.zip">下載 Chrome 版</a>　·　<a href="https://github.com/ALPSIYH/journal-rank/releases/download/v1.2.0/journal-rank-1.2.0-safari.zip">下載 Safari 試用包</a>　·　<a href="data/README.md">資料格式</a>　·　<a href="README.en.md">English</a></p>
 
-在 PubMed、Google Scholar 和出版社網頁上，直接看期刊分區。同一本期刊，在地理學可能是 Q1，在都市研究卻是 Q2。點開「分類詳情」，兩個答案都在。
+擴充功能從 PubMed、Google Scholar 和支援的出版社網頁讀取期刊名稱，與本機資料檔中的刊名或縮寫比對，再將分區標在刊名旁。點開「分類詳情」可查看各學科的分區。
+
+**實際使用需自備期刊資料。** 下載包只附一份虛構範例，包含同一本期刊的全名和縮寫。
 
 ![模擬文章頁顯示 SSCI、新銳分區、影響因子與依學科展開的分區詳情](docs/categories.png)
 
 <sub>Chrome 擴充功能實測。文章頁、期刊和分區均為虛構示例，圖中使用額外的示範資料。</sub>
 
-## 用自己的資料看期刊
+## 刊名比對與分區顯示
 
-- **在搜尋結果裡看。** 在 PubMed 和 Google Scholar 掃過一排題名時，期刊旁就有分區。進入支援的出版社文章頁，也能查看標籤。
-- **展開學科差異。** 同時有多個分區時，先顯示政治學、國際關係、公共行政中優先命中的分區。都不符合才取最高分區。可在 `content.js` 修改 `JCR_PRIORITY` 和 `XR_PRIORITY`。
-- **決定採用哪一年的資料。** 使用本機資料包，工具列會顯示版本與筆數。可以把全名和 PubMed 縮寫指向同一筆期刊資訊。
-
-**實際查詢須自備有權使用的期刊資料。** 下載包僅附一份虛構範例，包含一個刊名及其縮寫，方便驗證載入。專案不提供排名資料庫或自動更新服務。
+- **刊名比對**　先統一大小寫、標點和空格，再比對資料檔中的名稱。網頁只顯示部分刊名時，若只有一筆資料以這段文字開頭，也可以配對。
+- **分區顯示**　同一期刊有多個學科分區時，標籤優先顯示政治學的分區，其次是國際關係、公共行政或公共管理。若都沒有，則顯示該刊在各學科中最高的分區。可在 `content.js` 修改 `JCR_PRIORITY` 和 `XR_PRIORITY`。
+- **資料版本**　分區和影響因子取自你提供的資料檔。工具列顯示資料版本與筆數，更新時需自行替換檔案。
 
 ## 安裝與試用
 
@@ -73,4 +73,4 @@ SI Journal Rank 1.2.0 是個人研究工具，採用 [MIT](LICENSE) 授權，依
 
 ---
 
-**同系列**　[Translate DS](https://github.com/ALPSIYH/translate-ds) 在網頁上讀雙語原文　·　[Paper Reader](https://github.com/ALPSIYH/paper-reader) 讀論文、聽朗讀、做筆記
+**同系列**　[Translate DS](https://github.com/ALPSIYH/translate-ds) 逐段翻譯網頁並保留原文　·　[Paper Reader](https://github.com/ALPSIYH/paper-reader) 整理文獻、建立研究計畫、翻譯和閱讀論文
