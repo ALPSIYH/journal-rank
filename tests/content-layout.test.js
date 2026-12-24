@@ -722,28 +722,15 @@ test(
   }
 );
 test(
-  '4. Category control never shows a combined "N 學科" count',
+  '4. The rating is one line of label + value items, and that line opens the details',
   async () => {
     const doc = await scenario('scholar-search.html', 'scholar.google.com', '/scholar?hl=zh-TW&q=human+genetics');
     const more = doc.querySelector('.ljr-more');
     assert.ok(more, 'category control should render');
-    const label = more.querySelector('.ljr-more-label');
-    assert.ok(label, 'category control should expose a label element');
-    const text = label.textContent;
-    assert.ok(
-      !/\d+\s*學科/.test(text),
-      'category control must not contain a combined count like "3 學科" — found: ' + JSON.stringify(text)
-    );
-    assert.strictEqual(
-      text.trim(),
-      '分類詳情',
-      'category control label should be the fixed "分類詳情" label, not a dynamic count'
-    );
-    assert.strictEqual(
-      more.getAttribute('aria-label'),
-      '分類詳情',
-      'closed aria-label must be exactly "分類詳情"'
-    );
+    assert.ok(more.classList.contains('ljr-line'), 'the line itself must be the control, with no extra button');
+    const items = more.querySelectorAll('.ljr-badge').map((e) => e.textContent);
+    assert.deepStrictEqual(items, ['SCI Q1', '新銳 1区', 'IF 5.2']);
+    assert.strictEqual(more.getAttribute('aria-label'), 'SCI Q1，新銳 1区，IF 5.2。分類詳情');
   }
 );
 
@@ -782,17 +769,6 @@ test(
       more.getAttribute('aria-expanded'),
       'true',
       'aria-expanded must flip to true when details are shown'
-    );
-    const openLabel = more.querySelector('.ljr-more-label');
-    assert.strictEqual(
-      openLabel.textContent.trim(),
-      '\u6536\u8d77',
-      'open state label must be exactly "\u6536\u8d77"'
-    );
-    assert.strictEqual(
-      more.getAttribute('aria-label'),
-      '收起',
-      'open aria-label must be exactly "收起"'
     );
     const groupTitles = doc.querySelectorAll('.ljr-detail-title').map((e) => e.textContent.trim());
     assert.ok(
@@ -847,11 +823,6 @@ test(
       'true',
       'Enter must open the details'
     );
-    assert.strictEqual(
-      more.getAttribute('aria-label'),
-      '收起',
-      'Enter must set open aria-label to "收起"'
-    );
     assert.ok(
       doc.querySelector('.ljr-detail'),
       'Enter must render the detail card'
@@ -862,11 +833,6 @@ test(
       more.getAttribute('aria-expanded'),
       'false',
       'Enter must collapse the details again'
-    );
-    assert.strictEqual(
-      more.getAttribute('aria-label'),
-      '分類詳情',
-      'Enter must restore closed aria-label to "分類詳情"'
     );
   }
 );
@@ -884,11 +850,6 @@ test(
       'true',
       'Space must open the details'
     );
-    assert.strictEqual(
-      more.getAttribute('aria-label'),
-      '收起',
-      'Space must set open aria-label to "收起"'
-    );
     assert.ok(
       doc.querySelector('.ljr-detail'),
       'Space must render the detail card'
@@ -899,11 +860,6 @@ test(
       more.getAttribute('aria-expanded'),
       'false',
       'Space must collapse the details again'
-    );
-    assert.strictEqual(
-      more.getAttribute('aria-label'),
-      '分類詳情',
-      'Space must restore closed aria-label to "分類詳情"'
     );
   }
 );
@@ -1034,6 +990,48 @@ test(
     const citation = doc.querySelector('.full-journal-citation');
     assert.ok(citation, 'fixture citation missing');
     assert.ok(doc.querySelectorAll('.ljr-badges').length > 0, 'badges should be rendered in the PubMed result');
+  }
+);
+
+const lookupWith = (record) => ({
+  sendMessage: async (msg) => ({ ok: true, results: msg.items.map((item) => ({ name: item.name, record })) })
+});
+
+async function lineItems(record) {
+  const doc = await scenario('scholar-search.html', 'scholar.google.com', '/scholar?q=x', lookupWith(record));
+  return { doc, items: doc.querySelectorAll('.ljr-badge').map((e) => e.textContent) };
+}
+
+test(
+  '21. Equal SSCI and SCI quartiles share one item; different ones stay apart; Top joins 新銳',
+  async () => {
+    const same = await lineItems({ sci: 'Q1', ssci: 'Q1', xr: '2区', xrTop: '2区', sciif: '4.1' });
+    assert.deepStrictEqual(same.items, ['SSCI/SCI Q1', '新銳 2区 Top', 'IF 4.1']);
+    const split = await lineItems({ sci: 'Q2', ssci: 'Q1' });
+    assert.deepStrictEqual(split.items, ['SSCI Q1', 'SCI Q2']);
+  }
+);
+
+test(
+  '22. Index-only journals render as plain text without a control',
+  async () => {
+    const { doc, items } = await lineItems({ cssci: 'CSSCI', zhongguokejihexin: '中国科技核心期刊' });
+    assert.deepStrictEqual(items, ['CSSCI', '科技核心']);
+    assert.strictEqual(doc.querySelector('.ljr-more'), null, 'nothing to expand, so no control');
+  }
+);
+
+test(
+  '23. Details float outside the page flow and close again',
+  async () => {
+    const doc = await scenario('scholar-search.html', 'scholar.google.com', '/scholar?q=x');
+    const more = doc.querySelector('.ljr-more');
+    more.click();
+    const box = doc.querySelector('.ljr-detail');
+    assert.strictEqual(box.parentNode, doc.documentElement, 'details must not be inserted into the result');
+    more.click();
+    assert.strictEqual(doc.querySelector('.ljr-detail'), null);
+    assert.strictEqual(more.getAttribute('aria-expanded'), 'false');
   }
 );
 

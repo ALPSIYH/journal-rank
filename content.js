@@ -313,44 +313,51 @@ if(typeof browser=="undefined"&&typeof chrome!=="undefined"&&chrome.runtime){var
     return out;
   }
 
+  // 每一項是「標籤 + 值」，全部排成一行文字；只有分區值帶等級樣式。
   function buildBadges(record) {
     var badges = [];
-    function push(text, cls) {
-      badges.push({ text: text, cls: cls });
-    }
-    var sciQ = jcrQuartile(record, "sciCats", "sci");
-    if (sciQ) {
-      push("SCI " + sciQ, quartileClass(sciQ));
+    function push(label, value, cls) {
+      badges.push({ label: label, value: value || "", cls: cls || "" });
     }
     var ssciQ = jcrQuartile(record, "ssciCats", "ssci");
-    if (ssciQ) {
-      push("SSCI " + ssciQ, quartileClass(ssciQ));
-    }
+    var sciQ = jcrQuartile(record, "sciCats", "sci");
     var esciQ = jcrQuartile(record, "esciCats", "esci");
+    if (ssciQ && ssciQ === sciQ) {
+      push("SSCI/SCI", ssciQ, quartileClass(ssciQ));
+    } else {
+      if (ssciQ) {
+        push("SSCI", ssciQ, quartileClass(ssciQ));
+      }
+      if (sciQ) {
+        push("SCI", sciQ, quartileClass(sciQ));
+      }
+    }
     if (esciQ) {
-      push("ESCI " + esciQ, quartileClass(esciQ));
+      push("ESCI", esciQ, quartileClass(esciQ));
     }
     if (record.ahci) {
-      push("A&HCI", "ljr-ahci");
+      push("A&HCI");
     }
     var xrQ = xrQuartile(record);
     if (xrQ) {
-      push("新銳" + xrQ, quartileClass(xrQ));
-    }
-    if (record.xrTop) {
-      push("新銳Top", "ljr-top");
+      push("新銳", xrQ + (record.xrTop ? " Top" : ""), quartileClass(xrQ));
+    } else if (record.xrTop) {
+      push("新銳", "Top");
     }
     if (record.cssci) {
-      push(record.cssci === "CSSCI" ? "CSSCI" : "CSSCI扩展", "ljr-cssci");
+      push(record.cssci === "CSSCI" ? "CSSCI" : "CSSCI扩展");
     }
     if (record.pku) {
-      push("北大核心", "ljr-pku");
+      push("北大核心");
     }
     if (record.cscd) {
-      push(record.cscd === "CSCD核心库" ? "CSCD核心" : "CSCD扩展", "ljr-cscd");
+      push(record.cscd === "CSCD核心库" ? "CSCD核心" : "CSCD扩展");
+    }
+    if (record.zhongguokejihexin) {
+      push("科技核心");
     }
     if (record.sciif) {
-      push("IF " + record.sciif, "ljr-if");
+      push("IF", String(record.sciif));
     }
     return badges;
   }
@@ -407,7 +414,9 @@ if(typeof browser=="undefined"&&typeof chrome!=="undefined"&&chrome.runtime){var
 
   function buildDetailEl(groups) {
     var box = document.createElement("span");
-    box.className = "ljr-detail";
+    box.className = "ljr-pop ljr-detail";
+    box.setAttribute("role", "group");
+    box.setAttribute("aria-label", "分類詳情");
     for (var g = 0; g < groups.length; g = g + 1) {
       var group = groups[g];
       var gdiv = document.createElement("span");
@@ -423,8 +432,8 @@ if(typeof browser=="undefined"&&typeof chrome!=="undefined"&&chrome.runtime){var
         cat.className = "ljr-detail-cat";
         cat.textContent = group.rows[r].cat;
         var q = document.createElement("span");
-        q.className = "ljr-detail-q";
-        q.textContent = group.rows[r].q + (group.rows[r].top ? " · Top" : "");
+        q.className = "ljr-detail-q " + quartileClass(group.rows[r].q);
+        q.textContent = group.rows[r].q + (group.rows[r].top ? " Top" : "");
         row.appendChild(cat);
         row.appendChild(q);
         gdiv.appendChild(row);
@@ -434,57 +443,112 @@ if(typeof browser=="undefined"&&typeof chrome!=="undefined"&&chrome.runtime){var
     return box;
   }
 
+  // 詳情浮層掛在 <html> 上，不推擠版面，也不會被父層的 overflow 裁掉。同時只開一個。
+  var openDetail = null;
+
+  function closeDetail() {
+    if (!openDetail) {
+      return;
+    }
+    openDetail.box.remove();
+    openDetail.btn.classList.remove("ljr-open");
+    openDetail.btn.setAttribute("aria-expanded", "false");
+    openDetail = null;
+  }
+
+  function placeDetail(box, btn) {
+    if (typeof btn.getBoundingClientRect !== "function") {
+      return;
+    }
+    var gap = 6;
+    var edge = 8;
+    var rects = btn.getClientRects();
+    var rect = rects.length ? rects[rects.length - 1] : btn.getBoundingClientRect();
+    var root = document.documentElement;
+    var left = Math.max(edge, Math.min(rect.left, root.clientWidth - box.offsetWidth - edge));
+    var top = rect.bottom + gap;
+    if (top + box.offsetHeight > root.clientHeight && rect.top - gap - box.offsetHeight > 0) {
+      top = rect.top - gap - box.offsetHeight;
+    }
+    box.style.setProperty("left", (left + window.scrollX) + "px", "important");
+    box.style.setProperty("top", (top + window.scrollY) + "px", "important");
+  }
+
+  function toggleDetail(btn, groups) {
+    var wasOpen = openDetail && openDetail.btn === btn;
+    closeDetail();
+    if (wasOpen) {
+      return;
+    }
+    var box = buildDetailEl(groups);
+    document.documentElement.appendChild(box);
+    btn.classList.add("ljr-open");
+    btn.setAttribute("aria-expanded", "true");
+    openDetail = { box: box, btn: btn };
+    placeDetail(box, btn);
+  }
+
+  document.addEventListener("click", function(e) {
+    if (openDetail && !openDetail.box.contains(e.target) && !openDetail.btn.contains(e.target)) {
+      closeDetail();
+    }
+  }, true);
+  document.addEventListener("keydown", function(e) {
+    if (openDetail && e.key === "Escape") {
+      var btn = openDetail.btn;
+      closeDetail();
+      btn.focus();
+    }
+  });
+
   function appendBadges(holder, name, record) {
     var badges = buildBadges(record);
-    for (var i = 0; i < badges.length; i = i + 1) {
-      var span = document.createElement("span");
-      span.className = "ljr-badge " + badges[i].cls;
-      span.textContent = badges[i].text;
-      holder.appendChild(span);
+    if (badges.length === 0) {
+      return;
     }
     var groups = buildCategoryGroups(record);
-    if (groups.length > 0) {
-      var btn = document.createElement("span");
-      btn.className = "ljr-more";
-      btn.setAttribute("role", "button");
-      btn.setAttribute("tabindex", "0");
-      btn.setAttribute("aria-label", "分類詳情");
-      btn.setAttribute("aria-expanded", "false");
-      btn.innerHTML = '<span class="ljr-more-label">分類詳情</span><svg width="8" height="5" viewBox="0 0 8 5" aria-hidden="true"><path d="M1 1l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-      var labelEl = btn.querySelector(".ljr-more-label");
-      var detail = null;
-      function toggleDetail() {
-        if (detail) {
-          detail.remove();
-          detail = null;
-          btn.classList.remove("ljr-open");
-          btn.setAttribute("aria-expanded", "false");
-          btn.setAttribute("aria-label", "分類詳情");
-          if (labelEl) {
-            labelEl.textContent = "分類詳情";
-          }
-        } else {
-          detail = buildDetailEl(groups);
-          holder.appendChild(detail);
-          btn.classList.add("ljr-open");
-          btn.setAttribute("aria-expanded", "true");
-          btn.setAttribute("aria-label", "收起");
-          if (labelEl) {
-            labelEl.textContent = "收起";
-          }
-        }
+    var line = document.createElement("span");
+    line.className = "ljr-line";
+    var spoken = [];
+    for (var i = 0; i < badges.length; i = i + 1) {
+      if (i > 0) {
+        // 一般空格讓長行可以在項目之間換行。
+        line.appendChild(document.createTextNode(" "));
       }
-      btn.addEventListener("click", toggleDetail);
-      btn.addEventListener("keydown", function(e) {
-        if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") {
-          if (e.preventDefault) {
-            e.preventDefault();
-          }
-          toggleDetail();
-        }
-      });
-      holder.appendChild(btn);
+      var span = document.createElement("span");
+      span.className = "ljr-badge" + (badges[i].cls ? " " + badges[i].cls : "");
+      span.appendChild(document.createTextNode(badges[i].label));
+      if (badges[i].value) {
+        span.appendChild(document.createTextNode(" "));
+        var value = document.createElement("span");
+        value.className = "ljr-value";
+        value.textContent = badges[i].value;
+        span.appendChild(value);
+      }
+      line.appendChild(span);
+      spoken.push(span.textContent);
     }
+    // 前導空格與前文隔開；換行時會自動消失，不留縮排。
+    holder.appendChild(document.createTextNode(" "));
+    holder.appendChild(line);
+    if (groups.length === 0) {
+      return;
+    }
+    line.classList.add("ljr-more");
+    line.setAttribute("role", "button");
+    line.setAttribute("tabindex", "0");
+    line.setAttribute("title", "分類詳情");
+    line.setAttribute("aria-label", spoken.join("，") + "。分類詳情");
+    line.setAttribute("aria-expanded", "false");
+    line.addEventListener("click", function() {
+      toggleDetail(line, groups);
+    });
+    line.addEventListener("keydown", function(e) {
+      if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") {
+        e.preventDefault();
+        toggleDetail(line, groups);
+      }
+    });
   }
 
   function addBadges(anchor, name, record, options) {

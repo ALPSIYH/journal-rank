@@ -8,7 +8,7 @@
      under test is linked FIRST, then hostile publisher CSS is loaded AFTER
      it with !important rules on plain span / [role=button] (font-size 24px,
      padding 20px, display block, gray background, radius 0). The extension's
-     scoped .ljr-badges rules must win every one of these battles. -->
+     scoped .ljr-badges and .ljr-pop rules must win every one of these battles. -->
 
 <!-- Fixture layout surface (neutral, not part of hostile rules) -->
 <style>
@@ -51,40 +51,26 @@
 </head>
 <body>
 <main>
-  <!-- Scholar metadata case: holder sits INSIDE .gs_a and must stay inline
-       beside the metadata text (6px left separation, baseline alignment). -->
+  <!-- Scholar metadata case: the line sits INSIDE .gs_a and flows as text. -->
   <div class="gs_a" id="scholar-meta">
     Author A, Author B, Author C.
-    <span class="ljr-badges" id="holder-scholar">
-      <span class="ljr-badge ljr-q1">SCI Q1</span>
-      <span class="ljr-badge ljr-ahci">A&amp;HCI</span>
-      <span class="ljr-more" role="button" tabindex="0" aria-expanded="true" aria-label="收起">
-        <span class="ljr-more-label">收起</span>
-        <svg width="8" height="5" viewBox="0 0 8 5" aria-hidden="true"><path d="M1 1l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </span>
-      <span class="ljr-detail">
-        <span class="ljr-detail-group">
-          <span class="ljr-detail-title">JCR</span>
-          <span class="ljr-detail-row"><span class="ljr-detail-cat">Political Science</span><span class="ljr-detail-q">Q1</span></span>
-        </span>
-      </span>
-    </span>
+    <span class="ljr-badges" id="holder-scholar"> <span class="ljr-line ljr-more" role="button" tabindex="0" aria-expanded="true"><span class="ljr-badge ljr-q1">SCI <span class="ljr-value">Q1</span></span> <span class="ljr-badge ljr-q3">新銳 <span class="ljr-value">3区</span></span> <span class="ljr-badge">A&amp;HCI</span></span></span>
   </div>
 
-  <!-- Publisher case: compact standalone row immediately under the article
-       title, zero left offset, width limited to content / max 440px. -->
+  <!-- Publisher case: a row of its own immediately under the article title. -->
   <section id="publisher">
     <h1 class="article-title" id="article-title">A Sample Article Title About International Relations</h1>
-    <span class="ljr-badges ljr-publisher-row" id="holder-publisher">
-      <span class="ljr-badge ljr-q1">SCI Q1</span>
-      <span class="ljr-badge ljr-top">新銳Top</span>
-      <span class="ljr-more" role="button" tabindex="0" aria-expanded="false" aria-label="分類詳情">
-        <span class="ljr-more-label">分類詳情</span>
-        <svg width="8" height="5" viewBox="0 0 8 5" aria-hidden="true"><path d="M1 1l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </span>
-    </span>
+    <span class="ljr-badges ljr-publisher-row" id="holder-publisher"> <span class="ljr-line ljr-more" role="button" tabindex="0" aria-expanded="false"><span class="ljr-badge ljr-q1">SCI <span class="ljr-value">Q1</span></span></span></span>
   </section>
 </main>
+
+<!-- Details popover: a child of <html> in the extension, checked here for isolation only. -->
+<span class="ljr-pop ljr-detail">
+  <span class="ljr-detail-group">
+    <span class="ljr-detail-title">JCR</span>
+    <span class="ljr-detail-row"><span class="ljr-detail-cat">Political Science</span><span class="ljr-detail-q ljr-q1">Q1</span></span>
+  </span>
+</span>
 
 <script>
 (function () {
@@ -105,6 +91,8 @@
       marginLeft: num(s.marginLeft),
       verticalAlign: s.verticalAlign,
       fontSize: num(s.fontSize),
+      fontWeight: s.fontWeight,
+      position: s.position,
       lineHeight: s.lineHeight,
       paddingTop: num(s.paddingTop),
       paddingRight: num(s.paddingRight),
@@ -141,13 +129,15 @@
     var data = {
       meta: holderMeasure('#scholar-meta .ljr-badges', '#scholar-meta'),
       badge: measure('#scholar-meta .ljr-badge'),
+      value: measure('#scholar-meta .ljr-q1 .ljr-value'),
+      lowValue: measure('#scholar-meta .ljr-q3 .ljr-value'),
       more: measure('#scholar-meta .ljr-more'),
-      detail: measure('#scholar-meta .ljr-detail'),
-      group: measure('#scholar-meta .ljr-detail-group'),
-      row: measure('#scholar-meta .ljr-detail-row'),
-      cat: measure('#scholar-meta .ljr-detail-cat'),
-      q: measure('#scholar-meta .ljr-detail-q'),
-      title: measure('#scholar-meta .ljr-detail-title'),
+      detail: measure('.ljr-detail'),
+      group: measure('.ljr-detail-group'),
+      row: measure('.ljr-detail-row'),
+      cat: measure('.ljr-detail-cat'),
+      q: measure('.ljr-detail-q'),
+      title: measure('.ljr-detail-title'),
       publisher: holderMeasure('#publisher .ljr-badges.ljr-publisher-row', '#publisher')
     };
     var json = JSON.stringify(data);

@@ -1,18 +1,11 @@
 :root {
   --ink: #0f172a;
-  --ink-soft: #334155;
   --muted: #5f6f85;
   --line: #e2e8f0;
   --line-soft: #eef2f7;
   --surface: #ffffff;
-  --canvas: #f6f8fb;
-  --accent: #3f5efb;
-  --accent-strong: #2f4cd8;
-  --accent-soft: #eef2ff;
   --ok: #047857;
-  --ok-soft: #ecfdf5;
   --danger: #b91c1c;
-  --danger-soft: #fef2f2;
   --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang TC",
     "Hiragino Sans GB", "Microsoft JhengHei", sans-serif;
 }
@@ -28,7 +21,7 @@ body {
 
 body {
   width: 340px;
-  background: var(--canvas);
+  background: var(--surface);
   color: var(--ink);
   font: 400 13px / 1.5 var(--font);
   -webkit-font-smoothing: antialiased;
@@ -94,10 +87,6 @@ p {
   align-items: center;
   gap: 4px;
   flex: 0 0 auto;
-  height: 24px;
-  padding: 0 8px;
-  border-radius: 999px;
-  background: var(--canvas);
   color: var(--muted);
   font-size: 11px;
   font-weight: 500;
@@ -105,12 +94,10 @@ p {
 }
 
 .status[data-state="ok"] {
-  background: var(--ok-soft);
   color: var(--ok);
 }
 
 .status[data-state="error"] {
-  background: var(--danger-soft);
   color: var(--danger);
 }
 
@@ -130,16 +117,8 @@ main {
   padding: 16px 16px 12px;
 }
 
-.data-card,
-.support {
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--surface);
-}
-
 .data-card {
-  padding: 12px 16px;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  padding: 0;
 }
 
 .data-meta {
@@ -154,14 +133,7 @@ main {
 }
 
 .version {
-  padding: 4px 8px;
-  border-radius: 999px;
-  background: var(--accent-soft);
-  color: var(--accent-strong);
-  font-size: 11px;
-  font-weight: 500;
-  line-height: 1.4;
-  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
 }
 
 .data-count {
@@ -185,50 +157,6 @@ main {
   color: var(--muted);
   font-size: 12px;
   line-height: 1.55;
-}
-
-.support {
-  padding: 12px 16px;
-}
-
-.section-label {
-  color: var(--muted);
-  font-size: 11px;
-  font-weight: 500;
-  line-height: 1.4;
-  letter-spacing: 0.04em;
-}
-
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 8px 0 12px;
-}
-
-.chips span {
-  display: inline-flex;
-  align-items: center;
-  height: 24px;
-  padding: 0 8px;
-  border-radius: 999px;
-  background: var(--canvas);
-  color: var(--ink-soft);
-  font-size: 11px;
-  font-weight: 500;
-  line-height: 1;
-  white-space: nowrap;
-}
-
-.sites {
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.55;
-}
-
-.sites strong {
-  color: var(--ink-soft);
-  font-weight: 500;
 }
 
 /* ---------- 底欄 ---------- */

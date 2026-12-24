@@ -29,7 +29,8 @@
  * plain span / [role=button] (font-size ~24px, padding ~20px, block-level,
  * gray, square). That is the class of CSS that previously blew the Wiley
  * .ljr-more control up to ~90px tall. Every extension-critical declaration
- * in content.css must be scoped under .ljr-badges and !important to win.
+ * in content.css must be scoped under .ljr-badges or .ljr-pop and
+ * !important to win.
  * ========================================================================= */
 
 const { spawn } = require('node:child_process');
@@ -231,153 +232,60 @@ async function measureViaChrome() {
 }
 
 /* --------------------------------------------------------------------------
- * Assertions — the approved compact-isolation contract from Task 3
+ * Assertions — one quiet line of text, isolated from publisher CSS
  * ------------------------------------------------------------------------ */
 
+const CLEAR = 'rgba(0, 0, 0, 0)';
+const ACCENT = 'rgb(154, 52, 18)';
+const TEXT = 'rgb(95, 99, 104)';
+const STRONG = 'rgb(60, 64, 67)';
+
 function runAssertions(d) {
-  const holder = d.meta;
-  const badge = d.badge;
-  const more = d.more;
-  const detail = d.detail;
-  const group = d.group;
-  const row = d.row;
-  const cat = d.cat;
-  const q = d.q;
-  const title = d.title;
-  const publisher = d.publisher;
+  const { meta, badge, value, lowValue, more, detail, group, row, cat, q, title, publisher } = d;
+  const show = (o, ...keys) => (o ? keys.map((k) => k + '=' + o[k]).join(' ') : 'n/a');
+  const bare = (o) => o && o.backgroundColor === CLEAR && o.paddingLeft === 0 && o.paddingTop === 0 && o.borderTopWidth === 0;
 
-  // Requirement 1 — metadata placement
-  check('Metadata holder is inline-flex, baseline-aligned, 6px left margin',
-    holder && holder.display === 'inline-flex' && holder.verticalAlign === 'baseline' &&
-    Math.abs(px(holder.marginLeft) - 6) <= 0.01,
-    'display=' + (holder ? holder.display : 'n/a') + ' vertical-align=' + (holder ? holder.verticalAlign : 'n/a') +
-    ' margin-left=' + (holder ? holder.marginLeft : 'n/a') + 'px');
-  check('Metadata holder is compact (not a full-width block)',
-    holder && holder.parentWidth > 0 && holder.width > 0 && holder.width + 0.5 < holder.parentWidth,
-    'holder ' + (holder ? holder.width.toFixed(2) : 'n/a') + 'px vs parent ' +
-    (holder ? holder.parentWidth.toFixed(2) : 'n/a') + 'px');
+  check('Line flows inline inside the metadata and keeps clear of what follows',
+    meta && meta.display === 'inline' && meta.marginLeft === 0 && meta.marginRight === 8,
+    show(meta, 'display', 'marginLeft', 'marginRight'));
+  check('Line stays one text line high', meta && meta.height <= 20, show(meta, 'height'));
+  for (const [name, o] of [['Holder', meta], ['Item', badge], ['Value', value], ['Control', more]]) {
+    check(name + ' has no fill, padding or border', bare(o), show(o, 'backgroundColor', 'paddingLeft', 'borderTopWidth'));
+    check(name + ' keeps the 12px text size', o && o.fontSize === 12, show(o, 'fontSize'));
+  }
+  check('Items never wrap internally', badge && badge.display === 'inline' && badge.whiteSpace === 'nowrap',
+    show(badge, 'display', 'whiteSpace'));
+  check('Labels are neutral grey', badge && badge.color === TEXT, show(badge, 'color'));
+  check('Q1 is the only accent', value && value.color === ACCENT && value.fontWeight === '600', show(value, 'color', 'fontWeight'));
+  check('Q3 stays plain', lowValue && lowValue.color === TEXT && lowValue.fontWeight === '400',
+    show(lowValue, 'color', 'fontWeight'));
+  check('Control is inline, clickable and not button-like',
+    more && more.display === 'inline' && more.cursor === 'pointer' && more.appearance === 'none',
+    show(more, 'display', 'cursor', 'appearance'));
 
-  // Requirement 3 — badge geometry (hostile 24px/20px rules rejected)
-  check('Badge height is 18.5-19.05px (compact 19px target)',
-    badge && between(badge.height, 18.5, 19.05),
-    'height=' + (badge ? badge.height.toFixed(2) : 'n/a') + 'px');
-  check('Badge font-size is ~11px',
-    badge && between(badge.fontSize, 10.5, 11.6),
-    'font-size=' + (badge ? badge.fontSize : 'n/a') + 'px');
-  check('Badge uses flex layout (inline-flex, blockified to flex as a flex item)',
-    badge && (badge.display === 'inline-flex' || badge.display === 'flex'),
-    'display=' + (badge ? badge.display : 'n/a'));
-  check('Badge radius is ~6px (not square)',
-    badge && between(badge.radiusTL, 5.5, 6.5) && between(badge.radiusTR, 5.5, 6.5) &&
-    between(badge.radiusBR, 5.5, 6.5) && between(badge.radiusBL, 5.5, 6.5),
-    'radius=' + (badge ? badge.radiusTL + 'px' : 'n/a'));
-  check('Badge never wraps internally and is border-box',
-    badge && badge.whiteSpace === 'nowrap' && badge.boxSizing === 'border-box',
-    'white-space=' + (badge ? badge.whiteSpace : 'n/a') + ' box-sizing=' + (badge ? badge.boxSizing : 'n/a'));
-  check('Badge background is the rank color, NOT hostile gray',
-    badge && badge.backgroundColor === 'rgb(216, 27, 96)',
-    'background=' + (badge ? badge.backgroundColor : 'n/a'));
+  check('Publisher row is a block with no left offset',
+    publisher && publisher.display === 'block' && publisher.marginLeft === 0 && publisher.marginTop === 6,
+    show(publisher, 'display', 'marginLeft', 'marginTop'));
+  check('Publisher row stays one text line high', publisher && publisher.height <= 22, show(publisher, 'height'));
 
-  // Requirement 4 — .ljr-more control
-  check('More control height is 18.5-19.05px and matches the badge',
-    more && badge && between(more.height, 18.5, 19.05) && Math.abs(more.height - badge.height) <= 1.2,
-    'more ' + (more ? more.height.toFixed(2) : 'n/a') + 'px vs badge ' + (badge ? badge.height.toFixed(2) : 'n/a') + 'px');
-  check('More font-size is ~11px',
-    more && between(more.fontSize, 10.5, 11.6),
-    'font-size=' + (more ? more.fontSize : 'n/a') + 'px');
-  check('More uses flex layout (inline-flex, blockified to flex as a flex item) and never wraps',
-    more && (more.display === 'inline-flex' || more.display === 'flex') &&
-    more.whiteSpace === 'nowrap' && (more.flexWrap === 'nowrap' || more.flexWrap === ''),
-    'display=' + (more ? more.display : 'n/a') + ' white-space=' + (more ? more.whiteSpace : 'n/a') +
-    ' flex-wrap=' + (more ? more.flexWrap : 'n/a'));
-  check('More radius is ~6px and cursor is pointer',
-    more && between(more.radiusTL, 5.5, 6.5) && more.cursor === 'pointer',
-    'radius=' + (more ? more.radiusTL + 'px' : 'n/a') + ' cursor=' + (more ? more.cursor : 'n/a'));
-  check('More keeps indigo ghost colors, NOT hostile gray',
-    more && more.color === 'rgb(67, 56, 202)' && more.backgroundColor === 'rgb(238, 242, 255)',
-    'color=' + (more ? more.color : 'n/a') + ' bg=' + (more ? more.backgroundColor : 'n/a'));
-  check('Badge and more have neutral appearance (not button-like)',
-    badge && more && badge.appearance === 'none' && badge.webkitAppearance === 'none' &&
-    more.appearance === 'none' && more.webkitAppearance === 'none',
-    'badge=' + (badge ? badge.appearance + '/' + badge.webkitAppearance : 'n/a') +
-    ' more=' + (more ? more.appearance + '/' + more.webkitAppearance : 'n/a'));
+  check('Details float above the page', detail && detail.position === 'absolute' && detail.width <= 340,
+    show(detail, 'position', 'width'));
+  check('Details card is white with compact text',
+    detail && detail.backgroundColor === 'rgb(255, 255, 255)' && detail.fontSize === 12, show(detail, 'backgroundColor', 'fontSize'));
+  for (const [name, o] of [['group', group], ['row', row], ['category', cat], ['quartile', q], ['title', title]]) {
+    check('Details ' + name + ' rejects publisher span rules', bare(o) && o.fontSize <= 12 && o.boxSizing === 'border-box',
+      show(o, 'backgroundColor', 'paddingLeft', 'fontSize', 'boxSizing'));
+  }
+  check('Details row lays out category and quartile side by side', row && row.display === 'flex' && row.height <= 22,
+    show(row, 'display', 'height'));
+  check('Details colours: category dark, Q1 accent, title grey',
+    cat && q && title && cat.color === STRONG && q.color === ACCENT && title.color === TEXT,
+    [cat, q, title].map((o) => o && o.color).join(' / '));
 
-  // Requirement 2 — publisher row
-  check('Publisher row has zero left margin and modest vertical margins',
-    publisher && Math.abs(px(publisher.marginLeft)) <= 0.01 &&
-    px(publisher.marginTop) >= 4 && px(publisher.marginBottom) >= 4,
-    'margin=' + (publisher ? publisher.marginTop + '/' + publisher.marginRight + '/' + publisher.marginBottom + '/' + publisher.marginLeft : 'n/a'));
-  check('Publisher row is compact (not full-width, max-width <= 440px)',
-    publisher && publisher.parentWidth > 0 && publisher.width > 0 &&
-    publisher.width + 0.5 < publisher.parentWidth && publisher.maxWidth !== 'none' &&
-    px(publisher.maxWidth) <= 440.5,
-    'width=' + (publisher ? publisher.width.toFixed(2) : 'n/a') + 'px parent=' +
-    (publisher ? publisher.parentWidth.toFixed(2) : 'n/a') + 'px max-width=' + (publisher ? publisher.maxWidth : 'n/a'));
-
-  // Requirement 6 — expanded detail
-  check('Detail is a separate flex-basis 100% row with max-width <= 440px',
-    detail && detail.flexBasis === '100%' && detail.maxWidth !== 'none' && px(detail.maxWidth) <= 440.5,
-    'flex-basis=' + (detail ? detail.flexBasis : 'n/a') + ' max-width=' + (detail ? detail.maxWidth : 'n/a'));
-  check('Detail card rejects hostile gray / 24px (white, compact font)',
-    detail && detail.backgroundColor === 'rgb(255, 255, 255)' && detail.fontSize <= 13,
-    'background=' + (detail ? detail.backgroundColor : 'n/a') + ' font-size=' + (detail ? detail.fontSize : 'n/a') + 'px');
-
-  // Requirement 6b — detail INNER elements reject hostile span rules
-  // (hostile span !important rules set 24px font / 38.4px line-height /
-  // content-box on every span; the scoped rules below must win).
-  check('Detail group is block, border-box, compact inherited typography',
-    group && group.display === 'block' && group.boxSizing === 'border-box' &&
-    between(group.fontSize, 10.5, 12.6) && between(px(group.lineHeight), 16.5, 20.5),
-    'display=' + (group ? group.display : 'n/a') + ' box-sizing=' + (group ? group.boxSizing : 'n/a') +
-    ' font=' + (group ? group.fontSize : 'n/a') + 'px line-height=' + (group ? group.lineHeight : 'n/a'));
-  check('Detail group inherits the detail card color, NOT hostile gray',
-    group && group.color === 'rgb(51, 65, 85)',
-    'color=' + (group ? group.color : 'n/a'));
-  check('Detail row is flex, border-box, compact inherited typography',
-    row && row.display === 'flex' && row.boxSizing === 'border-box' &&
-    between(row.fontSize, 10.5, 12.6) && between(px(row.lineHeight), 16.5, 20.5),
-    'display=' + (row ? row.display : 'n/a') + ' box-sizing=' + (row ? row.boxSizing : 'n/a') +
-    ' font=' + (row ? row.fontSize : 'n/a') + 'px line-height=' + (row ? row.lineHeight : 'n/a'));
-  check('Detail row inherits the detail card color, NOT hostile gray',
-    row && row.color === 'rgb(51, 65, 85)',
-    'color=' + (row ? row.color : 'n/a'));
-  check('Detail category is block, border-box, compact inherited typography',
-    cat && cat.display === 'block' && cat.boxSizing === 'border-box' &&
-    between(cat.fontSize, 10.5, 12.6) && between(px(cat.lineHeight), 16.5, 20.5),
-    'display=' + (cat ? cat.display : 'n/a') + ' box-sizing=' + (cat ? cat.boxSizing : 'n/a') +
-    ' font=' + (cat ? cat.fontSize : 'n/a') + 'px line-height=' + (cat ? cat.lineHeight : 'n/a'));
-  check('Detail category keeps its slate color, NOT hostile gray',
-    cat && cat.color === 'rgb(75, 85, 99)',
-    'color=' + (cat ? cat.color : 'n/a'));
-  check('Detail quartile is block, border-box, nowrap, compact inherited typography',
-    q && q.display === 'block' && q.boxSizing === 'border-box' && q.whiteSpace === 'nowrap' &&
-    between(q.fontSize, 10.5, 12.6) && between(px(q.lineHeight), 16.5, 20.5),
-    'display=' + (q ? q.display : 'n/a') + ' box-sizing=' + (q ? q.boxSizing : 'n/a') +
-    ' white-space=' + (q ? q.whiteSpace : 'n/a') + ' font=' + (q ? q.fontSize : 'n/a') +
-    'px line-height=' + (q ? q.lineHeight : 'n/a'));
-  check('Detail quartile keeps its dark color, NOT hostile gray',
-    q && q.color === 'rgb(31, 41, 51)',
-    'color=' + (q ? q.color : 'n/a'));
-  check('Detail title is block, border-box, compact 10px typography',
-    title && title.display === 'block' && title.boxSizing === 'border-box' &&
-    between(title.fontSize, 9.5, 10.6) && between(px(title.lineHeight), 14, 17.5) &&
-    title.color === 'rgb(55, 65, 81)',
-    'display=' + (title ? title.display : 'n/a') + ' box-sizing=' + (title ? title.boxSizing : 'n/a') +
-    ' font=' + (title ? title.fontSize : 'n/a') + 'px line-height=' + (title ? title.lineHeight : 'n/a') +
-    ' color=' + (title ? title.color : 'n/a'));
-
-  // Requirement 7 — focus-visible and reduced-motion preserved (source-level)
   const cssText = fs.readFileSync(CSS_FILE, 'utf8');
-  const fmIdx = cssText.indexOf('.ljr-more:focus-visible');
-  const fmBlock = fmIdx >= 0 ? cssText.slice(fmIdx, cssText.indexOf('}', fmIdx) + 1) : '';
-  check('Focus-visible outline rule is preserved with !important',
-    fmBlock.indexOf('outline') !== -1 && fmBlock.indexOf('!important') !== -1,
-    'content.css must keep .ljr-more:focus-visible with an !important outline');
-  const rmIdx = cssText.indexOf('@media (prefers-reduced-motion: reduce)');
-  const rmBlock = rmIdx >= 0 ? cssText.slice(rmIdx) : '';
-  check('prefers-reduced-motion disables the chevron transition',
-    rmBlock.indexOf('transition: none') !== -1,
-    'content.css must keep the prefers-reduced-motion block disabling the svg transition');
+  const start = cssText.indexOf('.ljr-more:focus-visible');
+  const block = start >= 0 ? cssText.slice(start, cssText.indexOf('}', start)) : '';
+  check('Keyboard focus outline is kept', block.includes('outline') && block.includes('!important'));
 }
 
 /* --------------------------------------------------------------------------

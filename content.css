@@ -1,242 +1,164 @@
 /* =========================================================================
-   SI Journal Rank — badge styles (compact pill family)
-   Compact isolated pill family: 11px font, ~6px radius, 19px height (18.5–19.05px band).
-   Every extension-critical declaration is scoped under .ljr-badges and
-   marked !important so hostile publisher CSS (span / [role=button] rules
-   with !important) cannot resize or restyle the extension UI.
+   SI Journal Rank — one quiet line of text beside the journal name.
+   No filled badges: neutral grey text, and a single accent for Q1 / 1区.
+   Every critical declaration is scoped under .ljr-badges or .ljr-pop and
+   marked !important so publisher CSS (span / [role=button] rules with
+   !important) cannot resize or restyle it.
    ========================================================================= */
 
+.ljr-badges,
+.ljr-pop {
+  --ljr-text:   #5f6368;
+  --ljr-strong: #3c4043;
+  --ljr-accent: #9a3412;   /* Q1 / 1区 */
+  --ljr-faint:  #80868b;   /* separators and chevron */
+  --ljr-line:   #dadce0;
+}
+
+/* ---------- inline line ---------- */
+
 .ljr-badges {
-  --ljr-q1:  #d81b60;   /* magenta-pink — best quartile */
-  --ljr-q2:  #b94a48;   /* brick red */
-  --ljr-q3:  #b45309;   /* burnt amber */
-  --ljr-q4:  #2e7d32;   /* deep green */
-  --ljr-top: #1f2937;   /* graphite award chip */
-
-  --ljr-ahci:  #475569; /* slate */
-  --ljr-cssci: #1d5fae; /* royal blue */
-  --ljr-pku:   #5b3e90; /* violet */
-  --ljr-cscd:  #0f766e; /* teal */
-  --ljr-if:    #64748b; /* neutral slate (numeric metadata) */
-
-  --ljr-more-bg:     #eef2ff;
-  --ljr-more-fg:     #4338ca;
-  --ljr-more-border: #c7d2fe;
-  --ljr-more-hover:  #e0e7ff;
-
-  display: inline-flex !important;   /* hostile span display:block must not win */
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px;
-  margin: 0 0 2px 6px !important;    /* metadata: 6px left separation */
-  max-width: min(440px, 100%);
-  vertical-align: baseline !important; /* baseline beside Scholar metadata */
-  font-family: -apple-system, "SF Pro Text", "Helvetica Neue", "PingFang TC",
-    "Microsoft JhengHei", "Noto Sans TC", sans-serif;
-
-  /* scoped isolation reset — hostile span/[role=button] !important rules */
+  display: inline !important;
+  margin: 0 8px 0 0 !important;
+  word-spacing: 5px !important;   /* widens the leading space, which vanishes when the line wraps */
   padding: 0 !important;
-  font-size: 11px !important;
-  line-height: 1.3 !important;
-  background: transparent !important;
-  color: inherit !important;
   border: 0 none !important;
-  border-radius: 0 !important;
-  box-sizing: border-box !important;
+  background: transparent !important;
+  color: var(--ljr-text) !important;
+  font-family: -apple-system, "SF Pro Text", "Helvetica Neue", "PingFang TC",
+    "Microsoft JhengHei", "Noto Sans TC", sans-serif !important;
+  font-size: 12px !important;
+  font-style: normal !important;
+  font-weight: 400 !important;
+  line-height: inherit !important;
+  letter-spacing: normal !important;
+  text-transform: none !important;
   white-space: normal !important;
 }
 
-.ljr-badges .ljr-badge {
-  display: inline-flex !important;
-  align-items: center;
-  margin: 0 !important;
-  padding: 3px 7px 2px !important;   /* ~3px vertical / 7px horizontal */
-  border: 0 none !important;
-  border-radius: 6px !important;
-  font-size: 11px !important;
-  font-weight: 700;
-  line-height: 14px !important;
-  letter-spacing: .01em;
-  color: #ffffff !important;
-  white-space: nowrap !important;
-  box-sizing: border-box !important;
-  appearance: none !important;
-  -webkit-appearance: none !important;
-}
-
-/* rank colors — shared by JCR quartiles and 新銳 区; !important beats
-   hostile span { background:#999 !important } */
-.ljr-badges .ljr-q1  { background: var(--ljr-q1) !important; }
-.ljr-badges .ljr-q2  { background: var(--ljr-q2) !important; }
-.ljr-badges .ljr-q3  { background: var(--ljr-q3) !important; }
-.ljr-badges .ljr-q4  { background: var(--ljr-q4) !important; }
-
-/* 新銳Top: graphite award chip, separated from the amber rank scale */
-.ljr-badges .ljr-top { background: var(--ljr-top) !important; }
-.ljr-badges .ljr-top::before {
-  content: "★";
-  color: #fbbf24;
-  font-size: .85em;
-  line-height: 1;
-  margin-right: 3px;
-}
-
-/* presence / index markers — cool institutional family */
-.ljr-badges .ljr-ahci  { background: var(--ljr-ahci) !important; }
-.ljr-badges .ljr-cssci { background: var(--ljr-cssci) !important; }
-.ljr-badges .ljr-pku   { background: var(--ljr-pku) !important; }
-.ljr-badges .ljr-cscd  { background: var(--ljr-cscd) !important; }
-.ljr-badges .ljr-if    { background: var(--ljr-if) !important; font-weight: 600; }
-/* "分類詳情" expander: same compact pill geometry, indigo ghost.
-   Selectors are scoped under .ljr-badges (0,2,0) so they beat hostile
-   [role=button] !important rules (0,1,0) even when they come later. */
-.ljr-badges .ljr-more {
-  display: inline-flex !important;
-  align-items: center;
-  gap: 4px;
-  margin: 0 !important;
-  padding: 2px 7px 1px !important;   /* 1px border compensated to match badge */
-  border: 1px solid var(--ljr-more-border) !important;
-  border-radius: 6px !important;
-  background: var(--ljr-more-bg) !important;
-  color: var(--ljr-more-fg) !important;
-  font-size: 11px !important;
-  font-weight: 600;
-  line-height: 14px !important;
-  cursor: pointer !important;
-  font-family: inherit !important;
-  white-space: nowrap !important;
-  box-sizing: border-box !important;
-  flex-wrap: nowrap !important;      /* never wraps internally */
-  appearance: none !important;
-  -webkit-appearance: none !important;
-  transition: background .15s ease, border-color .15s ease;
-}
-.ljr-badges .ljr-more svg {
-  display: block;
-  transition: transform .18s ease;
-}
-.ljr-badges .ljr-more:hover {
-  background: var(--ljr-more-hover) !important;
-  border-color: #a5b4fc !important;
-}
-.ljr-badges .ljr-more.ljr-open svg { transform: rotate(180deg); }
-.ljr-badges .ljr-more:focus-visible {
-  outline: 2px solid var(--ljr-more-fg) !important;
-  outline-offset: 1px !important;
-}
-/* the visible label is a plain span — hostile span rules must not blow it up */
-.ljr-badges .ljr-more .ljr-more-label {
+.ljr-badges .ljr-line,
+.ljr-badges .ljr-badge,
+.ljr-badges .ljr-value {
   display: inline !important;
   margin: 0 !important;
   padding: 0 !important;
   border: 0 none !important;
   background: transparent !important;
   color: inherit !important;
-  font-size: inherit !important;
-  line-height: inherit !important;
-  white-space: nowrap !important;
+  font: inherit !important;
   box-sizing: border-box !important;
+  appearance: none !important;
+  -webkit-appearance: none !important;
+}
+.ljr-badges .ljr-line  { white-space: normal !important; word-spacing: normal !important; }
+.ljr-badges .ljr-badge { white-space: nowrap !important; }
+
+.ljr-badges .ljr-badge + .ljr-badge::before {
+  content: "·";
+  margin: 0 3px 0 0;
+  color: var(--ljr-faint);
 }
 
-/* expandable category detail card (rendered as a block below the badges) */
-.ljr-badges .ljr-detail {
-  flex-basis: 100% !important;
-  display: block !important;
-  margin: 6px 0 2px 0 !important;
-  padding: 10px 12px !important;
-  border: 1px solid #e2e8f0 !important;
-  border-radius: 8px !important;
-  background: #ffffff !important;
-  font-size: 12px !important;
-  line-height: 1.55 !important;
-  color: #334155 !important;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, .08);
-  max-width: 440px !important;
-  box-sizing: border-box !important;
+/* weight and colour carry the tier: Q1 accent, Q2 dark, the rest plain */
+.ljr-badges .ljr-q1 .ljr-value,
+.ljr-badges .ljr-q2 .ljr-value {
+  color: var(--ljr-strong) !important;
+  font-weight: 600 !important;
 }
-.ljr-badges .ljr-detail-group {
-  display: block !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  border: 0 none !important;
-  background: transparent !important;
-  color: inherit !important;
-  font-size: inherit !important;
-  line-height: inherit !important;
-  white-space: normal !important;
-  box-sizing: border-box !important;
+.ljr-badges .ljr-q1 .ljr-value { color: var(--ljr-accent) !important; }
+
+/* the whole line opens the per-category details */
+.ljr-badges .ljr-more {
+  cursor: pointer !important;
+  border-radius: 3px !important;
 }
-.ljr-badges .ljr-detail-group + .ljr-detail-group {
-  margin-top: 6px !important;
-  padding-top: 6px !important;
-  border-top: 1px solid #eef0f3 !important;
+.ljr-badges .ljr-more::after {
+  content: "";
+  display: inline-block;
+  width: 4px;
+  height: 4px;
+  margin: 0 2px 2px 7px;
+  border: solid var(--ljr-faint);
+  border-width: 0 1.2px 1.2px 0;
+  transform: rotate(45deg);
 }
-.ljr-badges .ljr-detail-title {
-  display: block !important;
-  margin: 0 0 3px !important;
-  padding: 0 !important;
-  border: 0 none !important;
-  background: transparent !important;
-  font-size: 10px !important;
-  font-weight: 700;
-  letter-spacing: .08em;
-  text-transform: uppercase;
-  color: #374151 !important;
-  line-height: inherit !important;
-  white-space: normal !important;
-  box-sizing: border-box !important;
+.ljr-badges .ljr-more:hover::after,
+.ljr-badges .ljr-more.ljr-open::after { border-color: var(--ljr-strong); }
+.ljr-badges .ljr-more.ljr-open::after {
+  margin-bottom: 0;
+  transform: rotate(225deg);
 }
-.ljr-badges .ljr-detail-row {
-  display: flex !important;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
-  margin: 0 !important;
-  padding: 1px 0 !important;
-  border: 0 none !important;
-  background: transparent !important;
-  color: inherit !important;
-  font-size: inherit !important;
-  line-height: inherit !important;
-  white-space: normal !important;
-  box-sizing: border-box !important;
-}
-.ljr-badges .ljr-detail-cat {
-  display: block !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  border: 0 none !important;
-  background: transparent !important;
-  color: #4b5563 !important;
-  font-size: inherit !important;
-  line-height: inherit !important;
-  white-space: normal !important;
-  box-sizing: border-box !important;
-}
-.ljr-badges .ljr-detail-q {
-  display: block !important;
-  font-weight: 600;
-  color: #1f2933 !important;
-  white-space: nowrap !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  border: 0 none !important;
-  background: transparent !important;
-  font-size: inherit !important;
-  line-height: inherit !important;
-  box-sizing: border-box !important;
+.ljr-badges .ljr-more:focus { outline: 0 none !important; }
+.ljr-badges .ljr-more:focus-visible {
+  outline: 2px solid var(--ljr-accent) !important;
+  outline-offset: 2px !important;
 }
 
-/* publisher row: compact standalone row immediately under the article
-   title — zero left offset, modest vertical margins, content-sized */
+/* publisher pages: a row of its own under the article title */
 .ljr-badges.ljr-publisher-row {
-  display: flex !important;
-  width: max-content;
-  max-width: 440px !important;
+  display: block !important;
   margin: 6px 0 !important;
+  font-size: 13px !important;
+  line-height: 1.5 !important;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .ljr-badges .ljr-more svg { transition: none !important; }
+/* ---------- details popover (child of <html>) ---------- */
+
+.ljr-pop.ljr-detail {
+  position: absolute !important;
+  z-index: 2147483000 !important;
+  display: block !important;
+  width: max-content !important;
+  min-width: 200px !important;
+  max-width: min(340px, calc(100vw - 16px)) !important;
+  margin: 0 !important;
+  padding: 10px 12px !important;
+  border: 1px solid var(--ljr-line) !important;
+  border-radius: 6px !important;
+  background: #ffffff !important;
+  box-shadow: 0 4px 16px rgba(32, 33, 36, .14) !important;
+  color: var(--ljr-strong) !important;
+  font: 400 12px / 1.6 -apple-system, "SF Pro Text", "Helvetica Neue",
+    "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif !important;
+  text-align: left !important;
+  white-space: normal !important;
+  box-sizing: border-box !important;
+}
+.ljr-pop .ljr-detail-group,
+.ljr-pop .ljr-detail-title,
+.ljr-pop .ljr-detail-row,
+.ljr-pop .ljr-detail-cat,
+.ljr-pop .ljr-detail-q {
+  display: block !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 none !important;
+  background: transparent !important;
+  color: inherit !important;
+  font: inherit !important;
+  white-space: normal !important;
+  box-sizing: border-box !important;
+}
+.ljr-pop .ljr-detail-group + .ljr-detail-group { margin-top: 8px !important; }
+.ljr-pop .ljr-detail-title {
+  color: var(--ljr-text) !important;
+  font-size: 11px !important;
+}
+.ljr-pop .ljr-detail-row {
+  display: flex !important;
+  align-items: baseline !important;
+  justify-content: space-between !important;
+  gap: 24px !important;
+}
+.ljr-pop .ljr-detail-q {
+  flex: none !important;
+  color: var(--ljr-strong) !important;
+  font-weight: 600 !important;
+  white-space: nowrap !important;
+}
+.ljr-pop .ljr-detail-q.ljr-q1 { color: var(--ljr-accent) !important; }
+.ljr-pop .ljr-detail-q.ljr-q3,
+.ljr-pop .ljr-detail-q.ljr-q4 {
+  color: var(--ljr-text) !important;
+  font-weight: 400 !important;
 }
