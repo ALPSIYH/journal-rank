@@ -45,6 +45,16 @@ def main():
             assert "Q2" in badge.inner_text()
             assert page.locator(".ljr-badges").count() == 1
             print("PASS  A simulated PubMed result shows the fictional alias badge")
+            sample = popup.locator("#order-sample")
+            default = sample.inner_text()
+            for _ in range(3):
+                popup.get_by_role("button", name="新銳分區上移").click()
+            popup.reload()
+            popup.locator("#order-reset").wait_for()
+            assert sample.inner_text().startswith("新銳")
+            popup.locator("#order-reset").click()
+            assert sample.inner_text() == default
+            print("PASS  The popup saves and resets the display order")
         finally:
             context.close()
 

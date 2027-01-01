@@ -33,11 +33,20 @@
       <p class="data-note" id="data-note">正在讀取本機資料…</p>
     </section>
 
+    <section class="order" aria-labelledby="order-title">
+      <div class="order-head">
+        <h2 id="order-title">顯示順序</h2>
+        <button type="button" class="order-reset" id="order-reset" hidden>恢復預設</button>
+      </div>
+      <p class="order-sample" id="order-sample"></p>
+      <ol class="order-list" id="order-list"></ol>
+      <p class="sr-only" id="order-live" role="status"></p>
+    </section>
   </main>
 
   <footer class="foot">
     <span>不登入 · 不上傳瀏覽紀錄</span>
-    <span id="app-version">v1.3.1</span>
+    <span id="app-version">v1.4.0</span>
   </footer>
 
   <script src="popup.js"></script>

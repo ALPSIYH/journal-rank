@@ -478,7 +478,7 @@ function runScenario(fixtureFile, hostname, pathname, options) {
   const context = {
     document,
     location: { hostname, pathname, href: 'https://' + hostname + pathname },
-    browser: { runtime },
+    browser: { runtime, storage: options && options.storage },
     fetch: opts.fetchImpl || (async () => ({ json: async () => TEST_RANK_DATA, text: async () => '' })),
     MutationObserver: class {
       constructor() {}
@@ -729,8 +729,8 @@ test(
     assert.ok(more, 'category control should render');
     assert.ok(more.classList.contains('ljr-line'), 'the line itself must be the control, with no extra button');
     const items = more.querySelectorAll('.ljr-badge').map((e) => e.textContent);
-    assert.deepStrictEqual(items, ['SCI Q1', '新銳 1区', 'IF 5.2']);
-    assert.strictEqual(more.getAttribute('aria-label'), 'SCI Q1，新銳 1区，IF 5.2。分類詳情');
+    assert.deepStrictEqual(items, ['SCI Q1', 'IF 5.2', '新銳 1区']);
+    assert.strictEqual(more.getAttribute('aria-label'), 'SCI Q1，IF 5.2，新銳 1区。分類詳情');
   }
 );
 
@@ -1006,7 +1006,7 @@ test(
   '21. Equal SSCI and SCI quartiles share one item; different ones stay apart; Top joins 新銳',
   async () => {
     const same = await lineItems({ sci: 'Q1', ssci: 'Q1', xr: '2区', xrTop: '2区', sciif: '4.1' });
-    assert.deepStrictEqual(same.items, ['SSCI/SCI Q1', '新銳 2区 Top', 'IF 4.1']);
+    assert.deepStrictEqual(same.items, ['SSCI/SCI Q1', 'IF 4.1', '新銳 2区 Top']);
     const split = await lineItems({ sci: 'Q2', ssci: 'Q1' });
     assert.deepStrictEqual(split.items, ['SSCI Q1', 'SCI Q2']);
   }
@@ -1027,6 +1027,39 @@ test(
       { category: '心理学', quartile: '1区', top: true }, { category: '社会心理学', quartile: '2区', top: false }
     ] });
     assert.deepStrictEqual(noPriority.items, ['新銳 1区 Top']);
+  }
+);
+
+test(
+  '21c. A saved display order applies to the line and details, and updates without a reload',
+  async () => {
+    const listeners = [];
+    const storage = (itemOrder) => ({
+      local: { get: async () => ({ itemOrder }) },
+      onChanged: { addListener: (fn) => listeners.push(fn) }
+    });
+    const record = {
+      ssci: 'Q1', ssciCats: [{ category: 'POLITICAL SCIENCE', quartile: 'Q1' }], cssci: 'CSSCI',
+      xr: '2区', xrTop: '2区', xrCats: [
+        { category: '社会学', quartile: '2区', top: true }, { category: '政治学', quartile: '3区', top: false }
+      ], sciif: '1.6'
+    };
+    const open = async (itemOrder) => scenario('scholar-search.html', 'scholar.google.com', '/scholar?q=x',
+      Object.assign(lookupWith(record), { storage: storage(itemOrder) }));
+    const items = (doc) => doc.querySelectorAll('.ljr-badge').map((e) => e.textContent);
+
+    const fallback = await open(undefined);
+    assert.deepStrictEqual(items(fallback), ['SSCI Q1', 'IF 1.6', 'CSSCI', '新銳 3区', '大類 Top']);
+    const partial = await open(['xr', 'bogus', 'xr']);
+    assert.deepStrictEqual(items(partial), ['新銳 3区', '大類 Top', 'SSCI Q1', 'IF 1.6', 'CSSCI']);
+
+    const doc = await open(['if', 'jcr', 'cn', 'xr']);
+    assert.deepStrictEqual(items(doc), ['IF 1.6', 'SSCI Q1', 'CSSCI', '新銳 3区', '大類 Top']);
+    listeners[listeners.length - 1]({ itemOrder: { newValue: ['xr', 'cn', 'jcr', 'if'] } }, 'local');
+    assert.deepStrictEqual(items(doc), ['新銳 3区', '大類 Top', 'CSSCI', 'SSCI Q1', 'IF 1.6']);
+    assert.strictEqual(doc.querySelectorAll('.ljr-badges').length, 1);
+    doc.querySelector('.ljr-more').click();
+    assert.deepStrictEqual(doc.querySelectorAll('.ljr-detail-title').map((e) => e.textContent), ['新銳', 'JCR']);
   }
 );
 

@@ -331,11 +331,40 @@ if(typeof browser=="undefined"&&typeof chrome!=="undefined"&&chrome.runtime){var
     return out;
   }
 
+  // 顯示順序可在工具列彈窗調整，存在 storage.local。組別代號與 popup.js 一致。
+  var DEFAULT_ORDER = ["jcr", "if", "cn", "xr"];
+  var itemOrder = DEFAULT_ORDER.slice();
+
+  // 忽略不認得或重複的代號，缺少的組別依預設順序補在後面。
+  function cleanOrder(value) {
+    var out = [];
+    var all = (Array.isArray(value) ? value : []).concat(DEFAULT_ORDER);
+    for (var i = 0; i < all.length; i = i + 1) {
+      if (DEFAULT_ORDER.indexOf(all[i]) >= 0 && out.indexOf(all[i]) < 0) {
+        out.push(all[i]);
+      }
+    }
+    return out;
+  }
+
+  function sortByOrder(items) {
+    var out = [];
+    for (var i = 0; i < itemOrder.length; i = i + 1) {
+      for (var j = 0; j < items.length; j = j + 1) {
+        if (items[j].group === itemOrder[i]) {
+          out.push(items[j]);
+        }
+      }
+    }
+    return out;
+  }
+
   // 每一項是「標籤 + 值」，全部排成一行文字；只有分區值帶等級樣式。
   function buildBadges(record) {
     var badges = [];
+    var group = "jcr";
     function push(label, value, cls) {
-      badges.push({ label: label, value: value || "", cls: cls || "" });
+      badges.push({ group: group, label: label, value: value || "", cls: cls || "" });
     }
     var ssciQ = jcrQuartile(record, "ssciCats", "ssci");
     var sciQ = jcrQuartile(record, "sciCats", "sci");
@@ -356,6 +385,7 @@ if(typeof browser=="undefined"&&typeof chrome!=="undefined"&&chrome.runtime){var
     if (record.ahci) {
       push("A&HCI");
     }
+    group = "xr";
     var xrQ = xrQuartile(record);
     if (xrQ) {
       var joined = record.xrTop && xrTopMatches(record, xrQ);
@@ -366,6 +396,7 @@ if(typeof browser=="undefined"&&typeof chrome!=="undefined"&&chrome.runtime){var
     } else if (record.xrTop) {
       push("新銳", "Top");
     }
+    group = "cn";
     if (record.cssci) {
       push(record.cssci === "CSSCI" ? "CSSCI" : "CSSCI扩展");
     }
@@ -378,10 +409,11 @@ if(typeof browser=="undefined"&&typeof chrome!=="undefined"&&chrome.runtime){var
     if (record.zhongguokejihexin) {
       push("科技核心");
     }
+    group = "if";
     if (record.sciif) {
       push("IF", String(record.sciif));
     }
-    return badges;
+    return sortByOrder(badges);
   }
 
   function buildCategoryGroups(record) {
@@ -425,13 +457,13 @@ if(typeof browser=="undefined"&&typeof chrome!=="undefined"&&chrome.runtime){var
     mergeCats(record.esciCats);
     var jcrRows = prepareRows(jcrCats, true, JCR_PRIORITY, QRANK);
     if (jcrRows) {
-      groups.push({ label: "JCR", rows: jcrRows });
+      groups.push({ group: "jcr", label: "JCR", rows: jcrRows });
     }
     var xrRows = prepareRows(record.xrCats, false, XR_PRIORITY, XRANK);
     if (xrRows) {
-      groups.push({ label: "新銳", rows: xrRows });
+      groups.push({ group: "xr", label: "新銳", rows: xrRows });
     }
-    return groups;
+    return sortByOrder(groups);
   }
 
   function buildDetailEl(groups) {
@@ -573,6 +605,41 @@ if(typeof browser=="undefined"&&typeof chrome!=="undefined"&&chrome.runtime){var
     });
   }
 
+  // 順序改變時就地重排已顯示的標註，不必重新整理網頁。
+  function applyOrder(value) {
+    var next = cleanOrder(value);
+    if (next.join() === itemOrder.join()) {
+      return;
+    }
+    itemOrder = next;
+    closeDetail();
+    var holders = document.querySelectorAll(".ljr-badges");
+    for (var i = 0; i < holders.length; i = i + 1) {
+      var source = holders[i].ljrSource;
+      if (source) {
+        holders[i].textContent = "";
+        appendBadges(holders[i], source.name, source.record);
+      }
+    }
+  }
+
+  function watchOrder() {
+    var storage = typeof browser !== "undefined" && browser ? browser.storage : null;
+    if (!storage || !storage.local) {
+      return;
+    }
+    storage.local.get("itemOrder").then(function(saved) {
+      applyOrder(saved && saved.itemOrder);
+    }).catch(function(err) {
+      log("[LJR] order read error", err);
+    });
+    storage.onChanged.addListener(function(changes, area) {
+      if (area === "local" && changes.itemOrder) {
+        applyOrder(changes.itemOrder.newValue);
+      }
+    });
+  }
+
   function addBadges(anchor, name, record, options) {
     if (record) {
       var holder = document.createElement("span");
@@ -580,6 +647,7 @@ if(typeof browser=="undefined"&&typeof chrome!=="undefined"&&chrome.runtime){var
       if (options && options.extraClass) {
         holder.classList.add(options.extraClass);
       }
+      holder.ljrSource = { name: name, record: record };
       appendBadges(holder, name, record);
       if (holder.childNodes.length > 0) {
         if (options && options.placement === "inside") {
@@ -978,6 +1046,7 @@ if(typeof browser=="undefined"&&typeof chrome!=="undefined"&&chrome.runtime){var
   }
 
   function start() {
+    watchOrder();
     run();
     new MutationObserver(scheduleRun).observe(document.body, { childList: true, subtree: true });
   }
