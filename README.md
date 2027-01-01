@@ -1,7 +1,7 @@
 <p align="center"><img src="icons/icon128.png" width="82" alt=""></p>
 <h1 align="center">SI Journal Rank</h1>
 <p align="center"><strong>在學術搜尋結果和出版社網頁上標示期刊分區的瀏覽器擴充功能。</strong></p>
-<p align="center"><a href="https://github.com/ALPSIYH/journal-rank/releases/download/v1.3.0/journal-rank-1.3.0-chrome.zip">下載 Chrome 版</a>　·　<a href="https://github.com/ALPSIYH/journal-rank/releases/download/v1.3.0/journal-rank-1.3.0-safari.zip">下載 Safari 試用包</a>　·　<a href="data/README.md">資料格式</a>　·　<a href="README.en.md">English</a></p>
+<p align="center"><a href="https://github.com/ALPSIYH/journal-rank/releases/download/v1.3.1/journal-rank-1.3.1-chrome.zip">下載 Chrome 版</a>　·　<a href="https://github.com/ALPSIYH/journal-rank/releases/download/v1.3.1/journal-rank-1.3.1-safari.zip">下載 Safari 試用包</a>　·　<a href="data/README.md">資料格式</a>　·　<a href="README.en.md">English</a></p>
 
 擴充功能從 PubMed、Google Scholar 和支援的出版社網頁讀取期刊名稱，與本機資料檔中的刊名或縮寫比對，再用一行小字把分區寫在刊名旁，例如 `SSCI Q1 · 新銳 1区 · IF 3.8`。點這行字可查看各學科的分區。
 
@@ -19,9 +19,9 @@
 
 ## 安裝與試用
 
-**Chrome**　[下載 ZIP](https://github.com/ALPSIYH/journal-rank/releases/download/v1.3.0/journal-rank-1.3.0-chrome.zip) 並解壓。在 `chrome://extensions` 開啟開發人員模式，選「載入未封裝項目」，指定含有 `manifest.json` 的資料夾。
+**Chrome**　[下載 ZIP](https://github.com/ALPSIYH/journal-rank/releases/download/v1.3.1/journal-rank-1.3.1-chrome.zip) 並解壓。在 `chrome://extensions` 開啟開發人員模式，選「載入未封裝項目」，指定含有 `manifest.json` 的資料夾。
 
-**Mac 上的 Safari**　[下載 Safari ZIP](https://github.com/ALPSIYH/journal-rank/releases/download/v1.3.0/journal-rank-1.3.0-safari.zip)。在 Safari「設定 → 進階」開啟網頁開發者功能，再到「設定 → 開發者 → 加入暫時性延伸功能」，依照系統提示選擇 ZIP 或解壓後的資料夾。
+**Mac 上的 Safari**　[下載 Safari ZIP](https://github.com/ALPSIYH/journal-rank/releases/download/v1.3.1/journal-rank-1.3.1-safari.zip)。在 Safari「設定 → 進階」開啟網頁開發者功能，再到「設定 → 開發者 → 加入暫時性延伸功能」，依照系統提示選擇 ZIP 或解壓後的資料夾。
 
 [Apple 的暫時性延伸功能](https://developer.apple.com/documentation/safariservices/running-your-safari-web-extension)會在結束 Safari 或滿 24 小時後移除，以較早者為準。這是測試包，需要自行簽署的使用者可參考下方的 Xcode 說明。
 
@@ -69,7 +69,7 @@ for test in tests/*.test.js; do node "$test" || exit 1; done
 
 ## 專案與授權
 
-SI Journal Rank 1.3.0 是個人研究工具，採用 [MIT](LICENSE) 授權，依自用需求更新，沒有固定維護計畫。
+SI Journal Rank 1.3.1 是個人研究工具，採用 [MIT](LICENSE) 授權，依自用需求更新，沒有固定維護計畫。
 
 ---
 

@@ -1013,6 +1013,24 @@ test(
 );
 
 test(
+  '21b. Top stays with its own category and never joins the zone of another one',
+  async () => {
+    const cats = (major, minor) => [
+      { category: '社会学', quartile: major, top: true },
+      { category: '政治学', quartile: minor, top: false }
+    ];
+    const apr = await lineItems({ xr: '2区', xrTop: '2区', xrCats: cats('2区', '3区') });
+    assert.deepStrictEqual(apr.items, ['新銳 3区', '大類 Top']);
+    const sameZone = await lineItems({ xr: '1区', xrTop: '1区', xrCats: cats('1区', '1区') });
+    assert.deepStrictEqual(sameZone.items, ['新銳 1区', '大類 Top']);
+    const noPriority = await lineItems({ xr: '1区', xrTop: '1区', xrCats: [
+      { category: '心理学', quartile: '1区', top: true }, { category: '社会心理学', quartile: '2区', top: false }
+    ] });
+    assert.deepStrictEqual(noPriority.items, ['新銳 1区 Top']);
+  }
+);
+
+test(
   '22. Index-only journals render as plain text without a control',
   async () => {
     const { doc, items } = await lineItems({ cssci: 'CSSCI', zhongguokejihexin: '中国科技核心期刊' });

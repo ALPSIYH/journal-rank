@@ -263,6 +263,24 @@ if(typeof browser=="undefined"&&typeof chrome!=="undefined"&&chrome.runtime){var
     return record.xr || "";
   }
 
+  // Top 是大類的標記。顯示的分區若取自小類，就不能把 Top 接在它後面。
+  function xrTopMatches(record, shownQ) {
+    var rows = validQuartileRows(record.xrCats, XRANK);
+    if (rows.length === 0) {
+      return true;
+    }
+    var best = XR_PRIORITY.length;
+    for (var i = 0; i < rows.length; i = i + 1) {
+      best = Math.min(best, priorityIndex(rows[i].category, XR_PRIORITY));
+    }
+    for (var j = 0; j < rows.length; j = j + 1) {
+      if (rows[j].top === true && rows[j].quartile === shownQ && priorityIndex(rows[j].category, XR_PRIORITY) === best) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   function quartileClass(q) {
     var s = String(q || "").toUpperCase();
     if (s.indexOf("Q1") === 0 || s.indexOf("1") === 0) {
@@ -340,7 +358,11 @@ if(typeof browser=="undefined"&&typeof chrome!=="undefined"&&chrome.runtime){var
     }
     var xrQ = xrQuartile(record);
     if (xrQ) {
-      push("新銳", xrQ + (record.xrTop ? " Top" : ""), quartileClass(xrQ));
+      var joined = record.xrTop && xrTopMatches(record, xrQ);
+      push("新銳", xrQ + (joined ? " Top" : ""), quartileClass(xrQ));
+      if (record.xrTop && !joined) {
+        push("大類", "Top");
+      }
     } else if (record.xrTop) {
       push("新銳", "Top");
     }
