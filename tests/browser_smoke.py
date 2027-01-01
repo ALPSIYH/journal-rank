@@ -55,6 +55,14 @@ def main():
             popup.locator("#order-reset").click()
             assert sample.inner_text() == default
             print("PASS  The popup saves and resets the display order")
+            popup.locator(".subject-toggle").first.click()
+            popup.locator(".subject-search").fill("cartography")
+            popup.locator(".subject-add").click()
+            popup.reload()
+            popup.locator("#order-reset").wait_for()
+            popup.locator(".subject-toggle").first.click()
+            assert popup.locator(".subject-name").last.inner_text() == "Fictional Cartography"
+            print("PASS  The popup adds and keeps a preferred subject")
         finally:
             context.close()
 

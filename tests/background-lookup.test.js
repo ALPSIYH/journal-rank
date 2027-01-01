@@ -68,6 +68,14 @@ function send(message) {
     }
   }
 
+  await test('categories lists each subject in the pack once, by rating', async () => {
+    const res = await send({ action: 'categories' });
+    assert.strictEqual(res.ok, true);
+    assert.deepStrictEqual(JSON.parse(JSON.stringify(res.categories)), {
+      jcr: ['ASTRONOMY & ASTROPHYSICS', 'MULTIDISCIPLINARY SCIENCES', 'POLITICAL SCIENCE'], xr: []
+    });
+  });
+
   await test('exact lookup returns the record', async () => {
     const result = await send({ action: 'lookup', items: [{ name: 'EXAMPLE', mode: 'exact' }] });
     assert.equal(result.ok, true);

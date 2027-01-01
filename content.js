@@ -205,8 +205,18 @@ if(typeof browser=="undefined"&&typeof chrome!=="undefined"&&chrome.runtime){var
     return best;
   }
 
-  var JCR_PRIORITY = ["POLITICAL SCIENCE", "INTERNATIONAL RELATIONS", "PUBLIC ADMINISTRATION"];
-  var XR_PRIORITY = ["政治学", "国际关系学", "公共管理"];
+  // 優先學科可在工具列彈窗調整，預設值與 popup.js 一致。清空的列表表示一律取最高分區。
+  var DEFAULT_SUBJECTS = {
+    jcr: ["POLITICAL SCIENCE", "INTERNATIONAL RELATIONS", "PUBLIC ADMINISTRATION"],
+    xr: ["政治学", "国际关系学", "公共管理"]
+  };
+  var JCR_PRIORITY = DEFAULT_SUBJECTS.jcr;
+  var XR_PRIORITY = DEFAULT_SUBJECTS.xr;
+
+  function cleanSubjects(saved, group) {
+    var list = saved && saved[group];
+    return Array.isArray(list) ? list : DEFAULT_SUBJECTS[group];
+  }
 
   function priorityIndex(cat, priorityList) {
     var n = normalize(cat);
@@ -605,13 +615,17 @@ if(typeof browser=="undefined"&&typeof chrome!=="undefined"&&chrome.runtime){var
     });
   }
 
-  // 順序改變時就地重排已顯示的標註，不必重新整理網頁。
-  function applyOrder(value) {
-    var next = cleanOrder(value);
-    if (next.join() === itemOrder.join()) {
+  // 設定改變時就地重排已顯示的標註，不必重新整理網頁。
+  function applySettings(saved) {
+    var nextOrder = cleanOrder(saved.itemOrder);
+    var nextJcr = cleanSubjects(saved.subjects, "jcr");
+    var nextXr = cleanSubjects(saved.subjects, "xr");
+    if (JSON.stringify([nextOrder, nextJcr, nextXr]) === JSON.stringify([itemOrder, JCR_PRIORITY, XR_PRIORITY])) {
       return;
     }
-    itemOrder = next;
+    itemOrder = nextOrder;
+    JCR_PRIORITY = nextJcr;
+    XR_PRIORITY = nextXr;
     closeDetail();
     var holders = document.querySelectorAll(".ljr-badges");
     for (var i = 0; i < holders.length; i = i + 1) {
@@ -623,19 +637,22 @@ if(typeof browser=="undefined"&&typeof chrome!=="undefined"&&chrome.runtime){var
     }
   }
 
-  function watchOrder() {
+  function watchSettings() {
     var storage = typeof browser !== "undefined" && browser ? browser.storage : null;
     if (!storage || !storage.local) {
       return;
     }
-    storage.local.get("itemOrder").then(function(saved) {
-      applyOrder(saved && saved.itemOrder);
-    }).catch(function(err) {
-      log("[LJR] order read error", err);
-    });
+    function load() {
+      storage.local.get(["itemOrder", "subjects"]).then(function(saved) {
+        applySettings(saved || {});
+      }).catch(function(err) {
+        log("[LJR] settings read error", err);
+      });
+    }
+    load();
     storage.onChanged.addListener(function(changes, area) {
-      if (area === "local" && changes.itemOrder) {
-        applyOrder(changes.itemOrder.newValue);
+      if (area === "local" && (changes.itemOrder || changes.subjects)) {
+        load();
       }
     });
   }
@@ -1046,7 +1063,7 @@ if(typeof browser=="undefined"&&typeof chrome!=="undefined"&&chrome.runtime){var
   }
 
   function start() {
-    watchOrder();
+    watchSettings();
     run();
     new MutationObserver(scheduleRun).observe(document.body, { childList: true, subtree: true });
   }

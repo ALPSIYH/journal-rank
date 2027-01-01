@@ -1030,14 +1030,27 @@ test(
   }
 );
 
+// Each storage(saved) call stands for one page; change() edits the saved values of the latest one.
+function fakeStorage() {
+  let saved;
+  let listener;
+  return {
+    storage: (initial) => {
+      saved = initial;
+      return { local: { get: async () => saved }, onChanged: { addListener: (fn) => { listener = fn; } } };
+    },
+    change: async (patch) => {
+      saved = Object.assign({}, saved, patch);
+      listener(Object.fromEntries(Object.entries(patch).map(([k, newValue]) => [k, { newValue }])), 'local');
+      await flush();
+    }
+  };
+}
+
 test(
   '21c. A saved display order applies to the line and details, and updates without a reload',
   async () => {
-    const listeners = [];
-    const storage = (itemOrder) => ({
-      local: { get: async () => ({ itemOrder }) },
-      onChanged: { addListener: (fn) => listeners.push(fn) }
-    });
+    const { storage, change } = fakeStorage();
     const record = {
       ssci: 'Q1', ssciCats: [{ category: 'POLITICAL SCIENCE', quartile: 'Q1' }], cssci: 'CSSCI',
       xr: '2区', xrTop: '2区', xrCats: [
@@ -1045,7 +1058,7 @@ test(
       ], sciif: '1.6'
     };
     const open = async (itemOrder) => scenario('scholar-search.html', 'scholar.google.com', '/scholar?q=x',
-      Object.assign(lookupWith(record), { storage: storage(itemOrder) }));
+      Object.assign(lookupWith(record), { storage: storage({ itemOrder }) }));
     const items = (doc) => doc.querySelectorAll('.ljr-badge').map((e) => e.textContent);
 
     const fallback = await open(undefined);
@@ -1055,11 +1068,39 @@ test(
 
     const doc = await open(['if', 'jcr', 'cn', 'xr']);
     assert.deepStrictEqual(items(doc), ['IF 1.6', 'SSCI Q1', 'CSSCI', '新銳 3区', '大類 Top']);
-    listeners[listeners.length - 1]({ itemOrder: { newValue: ['xr', 'cn', 'jcr', 'if'] } }, 'local');
+    await change({ itemOrder: ['xr', 'cn', 'jcr', 'if'] });
     assert.deepStrictEqual(items(doc), ['新銳 3区', '大類 Top', 'CSSCI', 'SSCI Q1', 'IF 1.6']);
     assert.strictEqual(doc.querySelectorAll('.ljr-badges').length, 1);
     doc.querySelector('.ljr-more').click();
     assert.deepStrictEqual(doc.querySelectorAll('.ljr-detail-title').map((e) => e.textContent), ['新銳', 'JCR']);
+  }
+);
+
+test(
+  '21d. Preferred subjects decide the shown quartile, separately for JCR and 新銳',
+  async () => {
+    const { storage, change } = fakeStorage();
+    const record = {
+      ssci: 'Q1', ssciCats: [
+        { category: 'POLITICAL SCIENCE', quartile: 'Q3' }, { category: 'SOCIOLOGY', quartile: 'Q2' }, { category: 'AREA STUDIES', quartile: 'Q1' }
+      ],
+      xr: '2区', xrTop: '2区', xrCats: [
+        { category: '社会学', quartile: '2区', top: true }, { category: '政治学', quartile: '3区', top: false }
+      ]
+    };
+    const doc = await scenario('scholar-search.html', 'scholar.google.com', '/scholar?q=x',
+      Object.assign(lookupWith(record), { storage: storage({}) }));
+    const items = () => doc.querySelectorAll('.ljr-badge').map((e) => e.textContent);
+    assert.deepStrictEqual(items(), ['SSCI Q3', '新銳 3区', '大類 Top']);
+    await change({ subjects: { jcr: ['SOCIOLOGY', 'POLITICAL SCIENCE'], xr: ['政治学'] } });
+    assert.deepStrictEqual(items(), ['SSCI Q2', '新銳 3区', '大類 Top']);
+    await change({ subjects: { jcr: ['SOCIOLOGY', 'POLITICAL SCIENCE'], xr: ['社会学', '政治学'] } });
+    assert.deepStrictEqual(items(), ['SSCI Q2', '新銳 2区 Top']);
+    doc.querySelector('.ljr-more').click();
+    assert.deepStrictEqual(doc.querySelectorAll('.ljr-detail-cat').map((e) => e.textContent),
+      ['Sociology', 'Political Science', 'Area Studies', '社会学', '政治学']);
+    await change({ subjects: { jcr: [], xr: [] } });
+    assert.deepStrictEqual(items(), ['SSCI Q1', '新銳 2区 Top'], 'an empty list means the best zone');
   }
 );
 

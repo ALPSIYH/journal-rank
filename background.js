@@ -159,6 +159,27 @@ function lookupOne(db, item) {
   return { name: name, record: rec || null };
 }
 
+// Subjects that occur in the local pack, for the priority lists in the popup.
+function listCategories(db) {
+  var fields = { jcr: ["ssciCats", "sciCats", "esciCats"], xr: ["xrCats"] };
+  var out = {};
+  for (var group in fields) {
+    var seen = new Set();
+    for (var key in db) {
+      for (var f = 0; f < fields[group].length; f = f + 1) {
+        var cats = db[key][fields[group][f]];
+        for (var i = 0; Array.isArray(cats) && i < cats.length; i = i + 1) {
+          if (cats[i] && cats[i].category) {
+            seen.add(cats[i].category);
+          }
+        }
+      }
+    }
+    out[group] = Array.from(seen).sort();
+  }
+  return out;
+}
+
 browser.runtime.onMessage.addListener(function(msg, sender, sendResponse) {
   if (!msg || typeof msg.action !== "string") {
     return;
@@ -171,6 +192,14 @@ browser.runtime.onMessage.addListener(function(msg, sender, sendResponse) {
         results.push(lookupOne(db, items[i]));
       }
       sendResponse({ ok: true, results: results });
+    }).catch(function(err) {
+      sendResponse({ ok: false, error: String(err) });
+    });
+    return true;
+  }
+  if (msg.action === "categories") {
+    getRankData().then(function(db) {
+      sendResponse({ ok: true, categories: listCategories(db) });
     }).catch(function(err) {
       sendResponse({ ok: false, error: String(err) });
     });
